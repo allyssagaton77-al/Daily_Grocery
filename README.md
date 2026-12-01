@@ -50,6 +50,22 @@ All responses use `{ success: true, data, meta }` / `{ success: false, error: { 
 
 Green/white mobile theme based on the reference design. Tested target viewports: 360×800, 390×844, 412×915 and 800×600 (centered 480px app shell). Tap targets are at least 44×44 px.
 
-## Lighthouse
+## Lighthouse proof (December 01, 2026)
 
-Run Chrome Lighthouse with the Mobile preset against the deployed URL. Targets: Performance ≥ 75, Accessibility ≥ 85, Best Practices ≥ 85, SEO ≥ 80, PWA installable 100%. Export the PDF report for your defense.
+Audited live at `https://dailygrocery.vercel.app` with the Chrome Mobile preset (360 × 800):
+
+| Category | Score | Minimum |
+| --- | --- | --- |
+| Performance | **97** | ≥ 75 |
+| Accessibility | **100** | ≥ 85 |
+| Best Practices | **100** | ≥ 85 |
+| SEO | **100** | ≥ 80 |
+| PWA installability | **100% pass** | installable |
+
+Core Web Vitals: FCP 1.8 s · LCP 1.8 s · TBT 100 ms · CLS 0.042 · Speed Index 3.3 s.
+
+PWA installability was verified from the live manifest and service worker: HTTPS, valid `manifest.webmanifest`, 192/512 and maskable PNG icons, `display: standalone`, and an active service worker controlling `start_url`. Modern Lighthouse releases no longer include a separate PWA category.
+
+Evidence: [`reports/Lighthouse-Mobile-Report.pdf`](reports/Lighthouse-Mobile-Report.pdf), [`reports/lighthouse-mobile.html`](reports/lighthouse-mobile.html), and [`reports/lighthouse-mobile.json`](reports/lighthouse-mobile.json).
+
+`vercel.json` adds the SPA rewrite so deep links such as `/products/:id` and `/payment/success` return the app shell instead of a hosting 404.
