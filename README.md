@@ -31,6 +31,21 @@ The **service_role key belongs only in your Express backend**, never in this fro
 
 Order pages intentionally contain **no tracking timeline and no location map** — they show a simple order receipt with items, totals and payment method only.
 
+## Admin panel
+
+`/admin` is available only to `admin`/`staff` accounts. The **Live orders** tab refreshes
+every 10 seconds and shows the customer, payment status, order total, and every item
+purchased (quantity + line total). Promote an account from the backend with
+`npm run make:admin -- your-email@example.com` — see [`../backend/MAYA_SETUP.md`](../backend/MAYA_SETUP.md).
+
+## Payments
+
+This client only redirects to the `checkoutUrl` returned by the backend. Maya and
+PayMongo keys stay in the backend/Render environment. A successful return page only
+**reads** the authoritative status; `POST /orders/:id/verify` asks the backend to
+re-check the provider. See [`../backend/MAYA_SETUP.md`](../backend/MAYA_SETUP.md) for the
+Maya merchant onboarding, webhook registration and sandbox/production steps.
+
 ## Backend endpoints the client expects
 
 | Area | Endpoints |

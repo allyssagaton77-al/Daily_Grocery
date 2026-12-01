@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Icon from '../components/Icon';
 import StatusBadge from '../components/StatusBadge';
 import ErrorAlert from '../components/ErrorAlert';
@@ -6,19 +6,37 @@ import { ListSkeleton } from '../components/SkeletonLoader';
 import { adminOrders, adminProducts, saveProduct, updateOrderStatus } from '../api/admin';
 import { useApi } from '../hooks/useApi';
 import { useNetworkStatus } from '../context/NetworkStatusContext';
-import { formatPrice } from '../utils/currency';
+import { formatDate, formatPrice } from '../utils/currency';
 
 const EMPTY = { name: '', price: '', stock: '', unit: 'pcs', description: '', categoryId: '' };
 const STATUSES = ['pending', 'confirmed', 'shipped', 'delivered'];
+const AUTO_REFRESH_MS = 10000;
 
 export default function Admin() {
   const { online } = useNetworkStatus();
-  const [tab, setTab] = useState('products');
+  const [tab, setTab] = useState('orders');
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState(null);
   const products = useApi((signal) => adminProducts(signal), [], { enabled: online });
   const orders = useApi((signal) => adminOrders(signal), [], { enabled: online });
+
+  // A customer's completed checkout appears here without reloading the page.
+  useEffect(() => {
+    if (!online || tab !== 'orders') return undefined;
+    const timer = setInterval(() => orders.reload({ silent: true }), AUTO_REFRESH_MS);
+    return () => clearInterval(timer);
+  }, [online, tab, orders.reload]);
+
+  const orderList = orders.data?.data || [];
+  const stats = useMemo(() => {
+    const paid = orderList.filter((o) => o.paymentStatus === 'paid' || o.status === 'paid');
+    return {
+      paid: paid.length,
+      awaiting: orderList.length - paid.length,
+      revenue: paid.reduce((sum, o) => sum + Number(o.total || 0), 0),
+    };
+  }, [orderList]);
 
   const save = async (event) => {
     event.preventDefault();
@@ -55,8 +73,8 @@ export default function Admin() {
     <div className="page admin-page">
       <div className="section-head"><div><span className="eyebrow">Store manager</span><h1>Daily Grocery admin</h1></div></div>
       <div className="tabs" role="tablist">
+        <button role="tab" aria-selected={tab === 'orders'} className={tab === 'orders' ? 'active' : ''} onClick={() => setTab('orders')}>Live orders</button>
         <button role="tab" aria-selected={tab === 'products'} className={tab === 'products' ? 'active' : ''} onClick={() => setTab('products')}>Products</button>
-        <button role="tab" aria-selected={tab === 'orders'} className={tab === 'orders' ? 'active' : ''} onClick={() => setTab('orders')}>Orders</button>
       </div>
       <ErrorAlert error={actionError} />
 
@@ -93,21 +111,66 @@ export default function Admin() {
 
       {tab === 'orders' && (
         <section className="section" aria-labelledby="admin-orders-heading">
-          <h2 id="admin-orders-heading">Recent orders</h2>
+          <div className="admin-live-head">
+            <div>
+              <h2 id="admin-orders-heading">Live orders</h2>
+              <p className="muted tiny">Auto-refreshes every 10 seconds while you are online.</p>
+            </div>
+            <button className="button ghost" onClick={() => orders.reload()} disabled={!online}>
+              <Icon name="clock" size={15} /> Refresh
+            </button>
+          </div>
+
+          <div className="admin-summary" aria-label="Order summary">
+            <div className="admin-stat"><span>Paid orders</span><strong>{stats.paid}</strong></div>
+            <div className="admin-stat"><span>Awaiting payment</span><strong>{stats.awaiting}</strong></div>
+            <div className="admin-stat"><span>Total paid</span><strong>{formatPrice(stats.revenue)}</strong></div>
+          </div>
+
           <ErrorAlert error={orders.error} onRetry={orders.reload} />
           {orders.loading ? <ListSkeleton /> : (
             <div className="stack">
-              {(orders.data?.data || []).map((o) => (
-                <div className="admin-row column" key={o.id}>
-                  <div className="order-card-top"><strong>#{o.orderNumber || o.id}</strong><StatusBadge status={o.status} /></div>
-                  <span className="muted">{formatPrice(o.total || 0)} · {o.paymentProvider || '—'}</span>
-                  <div className="chip-row wrap">
+              {orderList.map((o) => (
+                <article className="admin-row column" key={o.id}>
+                  <div className="order-card-top">
+                    <div>
+                      <strong>#{o.orderNumber || o.id}</strong>
+                      <span className="muted">{formatDate(o.createdAt)}</span>
+                    </div>
+                    <div className="badge-stack">
+                      <StatusBadge status={o.paymentStatus || o.status} />
+                      <StatusBadge status={o.status} />
+                    </div>
+                  </div>
+
+                  <div className="customer-line">
+                    <Icon name="user" size={14} />
+                    <span>{o.shipping?.fullName || 'Customer'} · {o.shipping?.email || '—'} · {o.shipping?.phone || '—'}</span>
+                  </div>
+
+                  <div className="order-items">
+                    {(o.items || []).map((item) => (
+                      <div className="order-item" key={item.id || `${o.id}-${item.productId}`}>
+                        <span>{item.quantity}× {item.name}</span>
+                        <strong>{formatPrice(item.lineTotal)}</strong>
+                      </div>
+                    ))}
+                    {!o.items?.length && <span className="muted">No item details</span>}
+                  </div>
+
+                  <div className="order-total">
+                    <span className="muted">Order total · {o.paymentProvider || '—'}</span>
+                    <strong>{formatPrice(o.total || 0)}</strong>
+                  </div>
+
+                  <div className="chip-row wrap" aria-label={`Update status for order ${o.orderNumber || o.id}`}>
                     {STATUSES.map((status) => (
                       <button key={status} className={`chip${o.status === status ? ' selected' : ''}`} onClick={() => changeStatus(o.id, status)}>{status}</button>
                     ))}
                   </div>
-                </div>
+                </article>
               ))}
+              {!orderList.length && <div className="notice">No orders yet. New purchases will appear here automatically.</div>}
             </div>
           )}
         </section>

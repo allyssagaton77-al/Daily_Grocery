@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext';
 export default function Header({ title = 'Daily Grocery', subtitle, showBack = false }) {
   const navigate = useNavigate();
   const { count } = useCart();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isAdmin } = useAuth();
 
   return (
     <header className="app-header">
@@ -25,6 +25,11 @@ export default function Header({ title = 'Daily Grocery', subtitle, showBack = f
           </Link>
         )}
         <div className="header-actions">
+          {isAdmin && (
+            <Link to="/admin" className="icon-button" aria-label="Admin panel">
+              <Icon name="edit" />
+            </Link>
+          )}
           <Link to="/cart" className="icon-button cart-button" aria-label={`Cart, ${count} items`}>
             <Icon name="cart" />
             {count > 0 && <span className="badge">{count > 99 ? '99+' : count}</span>}

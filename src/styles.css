@@ -419,8 +419,24 @@ legend { font-weight: 700; font-size: .85rem; margin-bottom: 8px; }
 .tabs button { flex: 1; min-height: 44px; border: 0; background: none; font-weight: 700; color: var(--muted); border-bottom: 3px solid transparent; cursor: pointer; }
 .tabs button.active { color: var(--green-700); border-color: var(--green-700); }
 .admin-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
-.admin-row.column { flex-direction: column; align-items: stretch; }
+.admin-row.column { flex-direction: column; align-items: stretch; gap: 8px; }
 .admin-row span { display: block; font-size: .78rem; }
+.admin-live-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.admin-live-head h2 { margin: 0; }
+.admin-live-head .button { min-height: 40px; padding: 0 12px; font-size: .78rem; }
+.admin-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.admin-stat { padding: 12px 8px; border: 1px solid var(--green-100); border-radius: 14px; background: var(--green-50); text-align: center; }
+.admin-stat span { display: block; color: var(--muted); font-size: .66rem; font-weight: 700; }
+.admin-stat strong { display: block; margin-top: 4px; color: var(--green-800); font-size: 1rem; }
+.badge-stack { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+.customer-line { display: flex; align-items: flex-start; gap: 6px; color: var(--muted); font-size: .76rem; }
+.customer-line svg { flex: none; margin-top: 2px; }
+.order-items { display: grid; gap: 6px; padding: 9px 10px; border-radius: 12px; background: #f8faf8; }
+.order-item { display: flex; justify-content: space-between; gap: 10px; font-size: .78rem; }
+.order-item span { font-size: .78rem; }
+.order-item strong { font-size: .78rem; white-space: nowrap; }
+.order-total { display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed var(--line); padding-top: 8px; }
+.order-total strong { color: var(--green-800); }
 .payment-options { display: grid; gap: 10px; }
 .payment-option { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: #fff; cursor: pointer; min-height: 64px; }
 .payment-option.selected { border-color: var(--green-700); background: var(--green-50); }

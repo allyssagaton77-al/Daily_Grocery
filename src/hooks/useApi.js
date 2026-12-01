@@ -11,13 +11,13 @@ export function useApi(fetcher, deps = [], { enabled = true, initialData = null 
   const fetcherRef = useRef(fetcher);
   fetcherRef.current = fetcher;
 
-  const reload = useCallback(() => {
+  const reload = useCallback(({ silent = false } = {}) => {
     if (!enabled) {
       setLoading(false);
       return;
     }
     const controller = new AbortController();
-    setLoading(true);
+    if (!silent) setLoading(true);
     setError(null);
     fetcherRef
       .current(controller.signal)
