@@ -6,7 +6,6 @@ import ErrorAlert from '../components/ErrorAlert';
 import { ListSkeleton } from '../components/SkeletonLoader';
 import { adjustStock, adminDashboard, adminOrders, adminProducts, saveProduct, updateOrderStatus } from '../api/admin';
 import { useApi } from '../hooks/useApi';
-import { useAuth } from '../context/AuthContext';
 import { useNetworkStatus } from '../context/NetworkStatusContext';
 import { formatDate, formatPrice } from '../utils/currency';
 
@@ -16,15 +15,10 @@ const AUTO_REFRESH_MS = 10000;
 
 export default function Admin() {
   const { online } = useNetworkStatus();
-  const { logout } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const tab = pathname === '/admin/orders' ? 'orders' : pathname === '/admin/products' ? 'products' : 'dashboard';
   const setTab = (next) => navigate(next === 'dashboard' ? '/admin' : `/admin/${next}`);
-  const signOut = () => {
-    logout();
-    navigate('/login', { replace: true });
-  };
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState(null);
@@ -106,12 +100,7 @@ export default function Admin() {
 
   return (
     <div className="page admin-page">
-      <div className="section-head">
-        <div><span className="eyebrow">Store manager</span><h1>Daily Grocery admin</h1></div>
-        <button type="button" className="button ghost small" onClick={signOut} aria-label="Sign out of admin">
-          <Icon name="logout" size={16} /> Sign out
-        </button>
-      </div>
+      <div className="section-head"><div><span className="eyebrow">Store manager</span><h1>Daily Grocery admin</h1></div></div>
       <div className="tabs" role="tablist">
         <button role="tab" aria-selected={tab === 'dashboard'} className={tab === 'dashboard' ? 'active' : ''} onClick={() => setTab('dashboard')}>Dashboard</button>
         <button role="tab" aria-selected={tab === 'orders'} className={tab === 'orders' ? 'active' : ''} onClick={() => setTab('orders')}>Live orders</button>
