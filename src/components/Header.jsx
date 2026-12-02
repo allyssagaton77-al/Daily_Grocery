@@ -35,8 +35,8 @@ export default function Header({ title = 'Daily Grocery', subtitle, showBack = f
         )}
         <div className="header-actions">
           {isAdmin ? (
-            <button type="button" className="icon-button" onClick={signOut} aria-label="Sign out of admin" title="Sign out">
-              <Icon name="logout" />
+            <button type="button" className="text-button header-signout" onClick={signOut} aria-label="Sign out of admin">
+              <Icon name="logout" size={17} /> Sign out
             </button>
           ) : (
             <>
