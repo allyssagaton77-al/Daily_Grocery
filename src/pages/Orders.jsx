@@ -12,7 +12,7 @@ import { formatDate, formatPrice } from '../utils/currency';
 export default function Orders() {
   const { online } = useNetworkStatus();
   const orders = useApi((signal) => listOrders({}, signal), [], { enabled: online });
-  const items = orders.data?.data || [];
+  const items = orders.data?.data?.items || [];
 
   return (
     <div className="page">

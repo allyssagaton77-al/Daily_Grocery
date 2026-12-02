@@ -68,9 +68,12 @@ export async function apiFetch(path, options = {}) {
 }
 
 export function unwrap(payload) {
+  const data = payload?.data ?? null;
   return {
-    data: payload?.data ?? null,
-    meta: payload?.meta ?? null,
+    data,
+    // List endpoints put pagination meta inside `data`; top-level meta is also
+    // accepted so older endpoints keep working.
+    meta: data?.meta ?? payload?.meta ?? null,
   };
 }
 

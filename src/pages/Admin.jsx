@@ -3,7 +3,7 @@ import Icon from '../components/Icon';
 import StatusBadge from '../components/StatusBadge';
 import ErrorAlert from '../components/ErrorAlert';
 import { ListSkeleton } from '../components/SkeletonLoader';
-import { adminOrders, adminProducts, saveProduct, updateOrderStatus } from '../api/admin';
+import { adjustStock, adminDashboard, adminOrders, adminProducts, saveProduct, updateOrderStatus } from '../api/admin';
 import { useApi } from '../hooks/useApi';
 import { useNetworkStatus } from '../context/NetworkStatusContext';
 import { formatDate, formatPrice } from '../utils/currency';
@@ -14,10 +14,12 @@ const AUTO_REFRESH_MS = 10000;
 
 export default function Admin() {
   const { online } = useNetworkStatus();
-  const [tab, setTab] = useState('orders');
+  const [tab, setTab] = useState('dashboard');
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState(null);
+  const [stockEdits, setStockEdits] = useState({});
+  const dashboard = useApi((signal) => adminDashboard(signal), [], { enabled: online });
   const products = useApi((signal) => adminProducts(signal), [], { enabled: online });
   const orders = useApi((signal) => adminOrders(signal), [], { enabled: online });
 
@@ -28,15 +30,17 @@ export default function Admin() {
     return () => clearInterval(timer);
   }, [online, tab, orders.reload]);
 
-  const orderList = orders.data?.data || [];
+  const orderList = orders.data?.data?.items || orders.data?.data || [];
   const stats = useMemo(() => {
+    const d = dashboard.data?.data;
+    if (d) return { paid: d.paidOrders || 0, awaiting: d.pendingOrders || 0, revenue: d.grossSales || 0 };
     const paid = orderList.filter((o) => o.paymentStatus === 'paid' || o.status === 'paid');
     return {
       paid: paid.length,
       awaiting: orderList.length - paid.length,
       revenue: paid.reduce((sum, o) => sum + Number(o.total || 0), 0),
     };
-  }, [orderList]);
+  }, [dashboard.data, orderList]);
 
   const save = async (event) => {
     event.preventDefault();
@@ -53,6 +57,7 @@ export default function Admin() {
       });
       setForm(EMPTY);
       products.reload();
+      dashboard.reload();
     } catch (err) {
       setActionError(err);
     } finally {
@@ -64,6 +69,26 @@ export default function Admin() {
     try {
       await updateOrderStatus(id, status);
       orders.reload();
+      dashboard.reload();
+    } catch (err) {
+      setActionError(err);
+    }
+  };
+
+  const submitStock = async (productId) => {
+    const edit = stockEdits[productId] || {};
+    const delta = Number(edit.delta);
+    const reason = String(edit.reason || '').trim();
+    if (!Number.isFinite(delta) || delta === 0 || !reason) {
+      setActionError({ message: 'Enter a non-zero stock change and reason.' });
+      return;
+    }
+    setActionError(null);
+    try {
+      await adjustStock(productId, { delta, reason });
+      setStockEdits((prev) => ({ ...prev, [productId]: { delta: '', reason: '' } }));
+      products.reload();
+      dashboard.reload();
     } catch (err) {
       setActionError(err);
     }
@@ -73,10 +98,37 @@ export default function Admin() {
     <div className="page admin-page">
       <div className="section-head"><div><span className="eyebrow">Store manager</span><h1>Daily Grocery admin</h1></div></div>
       <div className="tabs" role="tablist">
+        <button role="tab" aria-selected={tab === 'dashboard'} className={tab === 'dashboard' ? 'active' : ''} onClick={() => setTab('dashboard')}>Dashboard</button>
         <button role="tab" aria-selected={tab === 'orders'} className={tab === 'orders' ? 'active' : ''} onClick={() => setTab('orders')}>Live orders</button>
         <button role="tab" aria-selected={tab === 'products'} className={tab === 'products' ? 'active' : ''} onClick={() => setTab('products')}>Products</button>
       </div>
       <ErrorAlert error={actionError} />
+
+      {tab === 'dashboard' && (
+        <section className="section" aria-labelledby="dashboard-heading">
+          <h2 id="dashboard-heading">Sales &amp; inventory</h2>
+          <ErrorAlert error={dashboard.error} onRetry={dashboard.reload} />
+          {dashboard.loading ? <ListSkeleton /> : (
+            <>
+              <div className="admin-summary" aria-label="Dashboard summary">
+                <div className="admin-stat"><span>Paid orders</span><strong>{stats.paid}</strong></div>
+                <div className="admin-stat"><span>Pending orders</span><strong>{stats.awaiting}</strong></div>
+                <div className="admin-stat"><span>Gross sales</span><strong>{formatPrice(stats.revenue)}</strong></div>
+              </div>
+              <h3>Low stock</h3>
+              <div className="stack">
+                {(dashboard.data?.data?.lowStock || []).map((item) => (
+                  <div className="admin-row" key={item.id}>
+                    <div><strong>{item.name}</strong><span className="muted">Stock: {item.stock}</span></div>
+                    <StatusBadge status={item.stock <= 0 ? 'cancelled' : 'pending'} />
+                  </div>
+                ))}
+                {!(dashboard.data?.data?.lowStock || []).length && <p className="muted">No low-stock items.</p>}
+              </div>
+            </>
+          )}
+        </section>
+      )}
 
       {tab === 'products' && (
         <>
@@ -93,16 +145,23 @@ export default function Admin() {
             </form>
           </section>
           <section className="section" aria-labelledby="product-list-heading">
-            <h2 id="product-list-heading">Catalog</h2>
+            <h2 id="product-list-heading">Catalog / Stock</h2>
             <ErrorAlert error={products.error} onRetry={products.reload} />
             {products.loading ? <ListSkeleton /> : (
               <div className="stack">
-                {(products.data?.data || []).map((p) => (
-                  <div className="admin-row" key={p.id}>
-                    <div><strong>{p.name}</strong><span className="muted">Stock: {p.stock ?? '—'}</span></div>
-                    <strong>{formatPrice(p.price)}</strong>
-                  </div>
-                ))}
+                {(products.data?.data || []).map((p) => {
+                  const edit = stockEdits[p.id] || { delta: '', reason: '' };
+                  return (
+                    <div className="admin-row column" key={p.id}>
+                      <div className="order-card-top"><div><strong>{p.name}</strong><span className="muted">Stock: {p.stock ?? '—'} · {formatPrice(p.price)}</span></div></div>
+                      <div className="form-grid">
+                        <div className="field"><label htmlFor={`delta-${p.id}`}>Stock delta</label><input id={`delta-${p.id}`} className="input" type="number" value={edit.delta} onChange={(e) => setStockEdits((prev) => ({ ...prev, [p.id]: { ...edit, delta: e.target.value } }))} placeholder="+10 or -2" /></div>
+                        <div className="field"><label htmlFor={`reason-${p.id}`}>Reason</label><input id={`reason-${p.id}`} className="input" value={edit.reason} onChange={(e) => setStockEdits((prev) => ({ ...prev, [p.id]: { ...edit, reason: e.target.value } }))} placeholder="Restock / correction" /></div>
+                        <div className="field full"><button type="button" className="button ghost" disabled={!online} onClick={() => submitStock(p.id)}>Apply stock change</button></div>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </section>

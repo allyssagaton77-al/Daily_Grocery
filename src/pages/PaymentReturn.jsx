@@ -4,7 +4,12 @@ import Icon from '../components/Icon';
 import SuccessToast from '../components/SuccessToast';
 import StatusBadge from '../components/StatusBadge';
 import ErrorAlert from '../components/ErrorAlert';
-import { getOrder, verifyPayment } from '../api/orders';
+import {
+  getOrder,
+  getReceipt,
+  verifyPayment,
+  verifyReceiptPayment,
+} from '../api/orders';
 import { useApi } from '../hooks/useApi';
 import { useNetworkStatus } from '../context/NetworkStatusContext';
 import { CACHE_KEYS, readCache } from '../utils/cache';
@@ -17,16 +22,23 @@ export default function PaymentReturn({ variant = 'success' }) {
     params.get('order_id') ||
     params.get('orderId') ||
     readCache(CACHE_KEYS.lastOrderId, null);
+  const receipt = params.get('receipt') || '';
+  const useReceipt = Boolean(orderId && receipt);
 
   // Informational only: we READ the authoritative status. We never mutate it here.
-  const order = useApi((signal) => getOrder(orderId, signal), [orderId], {
-    enabled: online && Boolean(orderId),
-  });
+  // The signed receipt token lets this page work even if the login token expired
+  // while the customer was at the payment gateway.
+  const order = useApi(
+    (signal) => (useReceipt ? getReceipt(orderId, receipt, signal) : getOrder(orderId, signal)),
+    [orderId, receipt],
+    { enabled: online && Boolean(orderId) },
+  );
 
   const reconcile = async () => {
     if (!orderId || !online) return;
     try {
-      await verifyPayment(orderId);
+      if (useReceipt) await verifyReceiptPayment(orderId, receipt);
+      else await verifyPayment(orderId);
       order.reload();
     } catch {
       // The read above still shows the server's last known status.
@@ -56,6 +68,15 @@ export default function PaymentReturn({ variant = 'success' }) {
           ? 'No charge was completed. Your order stays awaiting payment until you finish checkout.'
           : 'Your order has been paid and confirmed. The status below comes from the server.'}
       </p>
+
+      {isPaid && (
+        <div className="notice success payment-confirmation" role="status" aria-live="polite">
+          <Icon name="check" size={16} />
+          <span>
+            <strong>Payment confirmed.</strong> The server verified your payment and your receipt is ready below.
+          </span>
+        </div>
+      )}
 
       <ErrorAlert error={order.error} onRetry={order.reload} />
       {!orderId && <div className="notice">We couldn’t find an order reference in this link.</div>}

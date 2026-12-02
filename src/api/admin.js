@@ -1,5 +1,8 @@
 import { apiFetch, unwrap } from './client';
 
+export const adminDashboard = (signal) =>
+  apiFetch('/admin/dashboard', { auth: true, signal }).then(unwrap);
+
 export const adminProducts = (signal) =>
   apiFetch('/admin/products', { auth: true, signal }).then(unwrap);
 
@@ -8,6 +11,21 @@ export const saveProduct = (product, signal) =>
     method: product.id ? 'PATCH' : 'POST',
     auth: true,
     body: product,
+    signal,
+  }).then(unwrap);
+
+export const deleteProduct = (id, signal) =>
+  apiFetch(`/admin/products/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    auth: true,
+    signal,
+  }).then(unwrap);
+
+export const adjustStock = (id, payload, signal) =>
+  apiFetch(`/admin/products/${encodeURIComponent(id)}/stock`, {
+    method: 'POST',
+    auth: true,
+    body: payload,
     signal,
   }).then(unwrap);
 

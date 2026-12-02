@@ -15,3 +15,20 @@ export const verifyPayment = (id, signal) =>
     auth: true,
     signal,
   }).then(unwrap);
+
+/**
+ * Signed receipt reads used after a gateway redirect. The login token may have
+ * expired while the customer was paying, so these carry the receipt token that
+ * the backend added to the return URL. Only status fields are returned.
+ */
+const receiptPath = (id, receipt) =>
+  `/receipts/${encodeURIComponent(id)}?receipt=${encodeURIComponent(receipt)}`;
+
+export const getReceipt = (id, receipt, signal) =>
+  apiFetch(receiptPath(id, receipt), { signal }).then(unwrap);
+
+export const verifyReceiptPayment = (id, receipt) =>
+  apiFetch(
+    `/receipts/${encodeURIComponent(id)}/verify?receipt=${encodeURIComponent(receipt)}`,
+    { method: 'POST' },
+  ).then(unwrap);
