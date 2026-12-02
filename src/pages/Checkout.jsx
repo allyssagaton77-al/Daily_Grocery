@@ -95,80 +95,84 @@ export default function Checkout() {
       <ErrorAlert error={apiError} />
 
       <form onSubmit={submit} noValidate>
-        <section className="section" aria-labelledby="delivery-heading">
-          <h2 id="delivery-heading">Delivery details</h2>
-          <div className="form-grid">
-            <div className="field">
-              <label htmlFor="fullName">Full name</label>
-              <input id="fullName" className="input" value={form.fullName} onChange={update('fullName')} autoComplete="name" aria-invalid={!!errors.fullName} />
-              {errors.fullName && <span className="field-error">{errors.fullName}</span>}
+        <div className="checkout-fields">
+          <section className="section" aria-labelledby="delivery-heading">
+            <h2 id="delivery-heading">Delivery details</h2>
+            <div className="form-grid">
+              <div className="field">
+                <label htmlFor="fullName">Full name</label>
+                <input id="fullName" className="input" value={form.fullName} onChange={update('fullName')} autoComplete="name" aria-invalid={!!errors.fullName} />
+                {errors.fullName && <span className="field-error">{errors.fullName}</span>}
+              </div>
+              <div className="field">
+                <label htmlFor="phone">Mobile number</label>
+                <input id="phone" className="input" value={form.phone} onChange={update('phone')} placeholder="09XX XXX XXXX" inputMode="tel" autoComplete="tel" aria-invalid={!!errors.phone} />
+                {errors.phone && <span className="field-error">{errors.phone}</span>}
+              </div>
+              <div className="field full">
+                <label htmlFor="email">Email for receipt</label>
+                <input id="email" className="input" type="email" value={form.email} onChange={update('email')} autoComplete="email" aria-invalid={!!errors.email} />
+                {errors.email && <span className="field-error">{errors.email}</span>}
+              </div>
+              <div className="field full">
+                <label htmlFor="addressLine1">Street address</label>
+                <input id="addressLine1" className="input" value={form.addressLine1} onChange={update('addressLine1')} autoComplete="address-line1" aria-invalid={!!errors.addressLine1} />
+                {errors.addressLine1 && <span className="field-error">{errors.addressLine1}</span>}
+              </div>
+              <div className="field full">
+                <label htmlFor="addressLine2">Unit / building <span className="muted">(optional)</span></label>
+                <input id="addressLine2" className="input" value={form.addressLine2} onChange={update('addressLine2')} autoComplete="address-line2" />
+              </div>
+              <div className="field">
+                <label htmlFor="city">City</label>
+                <input id="city" className="input" value={form.city} onChange={update('city')} autoComplete="address-level2" aria-invalid={!!errors.city} />
+                {errors.city && <span className="field-error">{errors.city}</span>}
+              </div>
+              <div className="field">
+                <label htmlFor="postalCode">Postal code</label>
+                <input id="postalCode" className="input" value={form.postalCode} onChange={update('postalCode')} inputMode="numeric" autoComplete="postal-code" aria-invalid={!!errors.postalCode} />
+                {errors.postalCode && <span className="field-error">{errors.postalCode}</span>}
+              </div>
+              <div className="field full">
+                <label htmlFor="notes">Delivery notes <span className="muted">(optional)</span></label>
+                <textarea id="notes" className="input" rows="2" value={form.notes} onChange={update('notes')} maxLength={240} />
+              </div>
             </div>
-            <div className="field">
-              <label htmlFor="phone">Mobile number</label>
-              <input id="phone" className="input" value={form.phone} onChange={update('phone')} placeholder="09XX XXX XXXX" inputMode="tel" autoComplete="tel" aria-invalid={!!errors.phone} />
-              {errors.phone && <span className="field-error">{errors.phone}</span>}
-            </div>
-            <div className="field full">
-              <label htmlFor="email">Email for receipt</label>
-              <input id="email" className="input" type="email" value={form.email} onChange={update('email')} autoComplete="email" aria-invalid={!!errors.email} />
-              {errors.email && <span className="field-error">{errors.email}</span>}
-            </div>
-            <div className="field full">
-              <label htmlFor="addressLine1">Street address</label>
-              <input id="addressLine1" className="input" value={form.addressLine1} onChange={update('addressLine1')} autoComplete="address-line1" aria-invalid={!!errors.addressLine1} />
-              {errors.addressLine1 && <span className="field-error">{errors.addressLine1}</span>}
-            </div>
-            <div className="field full">
-              <label htmlFor="addressLine2">Unit / building <span className="muted">(optional)</span></label>
-              <input id="addressLine2" className="input" value={form.addressLine2} onChange={update('addressLine2')} autoComplete="address-line2" />
-            </div>
-            <div className="field">
-              <label htmlFor="city">City</label>
-              <input id="city" className="input" value={form.city} onChange={update('city')} autoComplete="address-level2" aria-invalid={!!errors.city} />
-              {errors.city && <span className="field-error">{errors.city}</span>}
-            </div>
-            <div className="field">
-              <label htmlFor="postalCode">Postal code</label>
-              <input id="postalCode" className="input" value={form.postalCode} onChange={update('postalCode')} inputMode="numeric" autoComplete="postal-code" aria-invalid={!!errors.postalCode} />
-              {errors.postalCode && <span className="field-error">{errors.postalCode}</span>}
-            </div>
-            <div className="field full">
-              <label htmlFor="notes">Delivery notes <span className="muted">(optional)</span></label>
-              <textarea id="notes" className="input" rows="2" value={form.notes} onChange={update('notes')} maxLength={240} />
-            </div>
-          </div>
-        </section>
+          </section>
 
-        <section className="section" aria-labelledby="payment-heading">
-          <h2 id="payment-heading">Payment method</h2>
-          <div className="payment-options">
-            <label className={`payment-option${form.paymentMethod === 'maya' ? ' selected' : ''}`}>
-              <input type="radio" name="paymentMethod" value="maya" checked={form.paymentMethod === 'maya'} onChange={update('paymentMethod')} />
-              <span className="pay-mark maya">Maya</span>
-              <span><strong>Maya</strong><small>Sandbox · GCash &amp; cards</small></span>
-            </label>
-            <label className={`payment-option${form.paymentMethod === 'paymongo' ? ' selected' : ''}`}>
-              <input type="radio" name="paymentMethod" value="paymongo" checked={form.paymentMethod === 'paymongo'} onChange={update('paymentMethod')} />
-              <span className="pay-mark paymongo">PM</span>
-              <span><strong>PayMongo</strong><small>Sandbox · cards &amp; e-wallets</small></span>
-            </label>
-          </div>
-        </section>
+          <section className="section" aria-labelledby="payment-heading">
+            <h2 id="payment-heading">Payment method</h2>
+            <div className="payment-options">
+              <label className={`payment-option${form.paymentMethod === 'maya' ? ' selected' : ''}`}>
+                <input type="radio" name="paymentMethod" value="maya" checked={form.paymentMethod === 'maya'} onChange={update('paymentMethod')} />
+                <span className="pay-mark maya">Maya</span>
+                <span><strong>Maya</strong><small>Sandbox · GCash &amp; cards</small></span>
+              </label>
+              <label className={`payment-option${form.paymentMethod === 'paymongo' ? ' selected' : ''}`}>
+                <input type="radio" name="paymentMethod" value="paymongo" checked={form.paymentMethod === 'paymongo'} onChange={update('paymentMethod')} />
+                <span className="pay-mark paymongo">PM</span>
+                <span><strong>PayMongo</strong><small>Sandbox · cards &amp; e-wallets</small></span>
+              </label>
+            </div>
+          </section>
 
-        <section className="section" aria-labelledby="coupon-heading">
-          <h2 id="coupon-heading">Coupon <span className="muted">(optional)</span></h2>
-          <label className="sr-only" htmlFor="checkout-coupon">Coupon code</label>
-          <input id="checkout-coupon" className="input" value={form.couponCode} onChange={update('couponCode')} placeholder="WELCOME10" maxLength={24} />
-        </section>
+          <section className="section" aria-labelledby="coupon-heading">
+            <h2 id="coupon-heading">Coupon <span className="muted">(optional)</span></h2>
+            <label className="sr-only" htmlFor="checkout-coupon">Coupon code</label>
+            <input id="checkout-coupon" className="input" value={form.couponCode} onChange={update('couponCode')} placeholder="WELCOME10" maxLength={24} />
+          </section>
+        </div>
 
-        <section className="summary-card" aria-label="Final summary">
-          <div className="summary-row"><span>Items</span><strong>{items.length}</strong></div>
-          <div className="summary-row"><span>Server total</span><strong>{summary ? formatPrice(summary.total || summary.grandTotal || 0) : 'Confirmed at payment'}</strong></div>
-          <p className="muted tiny">Taxes, delivery and discounts are calculated by the backend — never by your browser.</p>
-          <button className="button block" type="submit" disabled={submitting || !canCheckout}>
-            {submitting ? 'Redirecting to secure checkout…' : `Continue to ${form.paymentMethod === 'maya' ? 'Maya' : 'PayMongo'}`}
-          </button>
-        </section>
+        <aside className="checkout-summary">
+          <section className="summary-card" aria-label="Final summary">
+            <div className="summary-row"><span>Items</span><strong>{items.length}</strong></div>
+            <div className="summary-row"><span>Server total</span><strong>{summary ? formatPrice(summary.total || summary.grandTotal || 0) : 'Confirmed at payment'}</strong></div>
+            <p className="muted tiny">Taxes, delivery and discounts are calculated by the backend — never by your browser.</p>
+            <button className="button block" type="submit" disabled={submitting || !canCheckout}>
+              {submitting ? 'Redirecting to secure checkout…' : `Continue to ${form.paymentMethod === 'maya' ? 'Maya' : 'PayMongo'}`}
+            </button>
+          </section>
+        </aside>
       </form>
     </div>
   );

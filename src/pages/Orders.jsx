@@ -15,7 +15,7 @@ export default function Orders() {
   const items = orders.data?.data?.items || [];
 
   return (
-    <div className="page">
+    <div className="page orders-page">
       <div className="section-head"><h2>My Order</h2></div>
       <ErrorAlert error={orders.error} onRetry={orders.reload} />
       {orders.loading ? <ListSkeleton count={3} /> : items.length === 0 ? (

@@ -119,40 +119,46 @@ export default function Admin() {
                 <div className="admin-stat"><span>Pending orders</span><strong>{stats.awaiting}</strong></div>
                 <div className="admin-stat"><span>Gross sales</span><strong>{formatPrice(stats.revenue)}</strong></div>
               </div>
-              <h3>Low stock</h3>
-              <div className="stack">
-                {(dashboard.data?.data?.lowStock || []).map((item) => (
-                  <div className="admin-row" key={item.id}>
-                    <div><strong>{item.name}</strong><span className="muted">Stock: {item.stock}</span></div>
-                    <StatusBadge status={item.stock <= 0 ? 'cancelled' : 'pending'} />
-                  </div>
-                ))}
-                {!(dashboard.data?.data?.lowStock || []).length && <p className="muted">No low-stock items.</p>}
-              </div>
-
-              <h3>Recent purchases</h3>
-              <div className="stack">
-                {orderList.slice(0, 5).map((o) => (
-                  <div className="admin-row column" key={`recent-${o.id}`}>
-                    <div className="order-card-top">
-                      <div>
-                        <strong>{o.shipping?.fullName || 'Customer'}</strong>
-                        <span className="muted">{o.shipping?.email || 'No email'} · {formatDate(o.createdAt)}</span>
+              <div className="admin-dashboard-grid">
+                <div className="admin-dashboard-column">
+                  <h3>Low stock</h3>
+                  <div className="stack">
+                    {(dashboard.data?.data?.lowStock || []).map((item) => (
+                      <div className="admin-row" key={item.id}>
+                        <div><strong>{item.name}</strong><span className="muted">Stock: {item.stock}</span></div>
+                        <StatusBadge status={item.stock <= 0 ? 'cancelled' : 'pending'} />
                       </div>
-                      <strong>{formatPrice(o.total || 0)}</strong>
-                    </div>
-                    <div className="order-items">
-                      {(o.items || []).map((item) => (
-                        <div className="order-item" key={`recent-${o.id}-${item.id || item.productId}`}>
-                          <span>{item.quantity}× {item.name}</span>
-                          <strong>{formatPrice(item.lineTotal)}</strong>
-                        </div>
-                      ))}
-                      {!o.items?.length && <span className="muted">No item details</span>}
-                    </div>
+                    ))}
+                    {!(dashboard.data?.data?.lowStock || []).length && <p className="muted">No low-stock items.</p>}
                   </div>
-                ))}
-                {!orderList.length && <p className="muted">No purchases yet.</p>}
+                </div>
+
+                <div className="admin-dashboard-column">
+                  <h3>Recent purchases</h3>
+                  <div className="stack">
+                    {orderList.slice(0, 5).map((o) => (
+                      <div className="admin-row column" key={`recent-${o.id}`}>
+                        <div className="order-card-top">
+                          <div>
+                            <strong>{o.shipping?.fullName || 'Customer'}</strong>
+                            <span className="muted">{o.shipping?.email || 'No email'} · {formatDate(o.createdAt)}</span>
+                          </div>
+                          <strong>{formatPrice(o.total || 0)}</strong>
+                        </div>
+                        <div className="order-items">
+                          {(o.items || []).map((item) => (
+                            <div className="order-item" key={`recent-${o.id}-${item.id || item.productId}`}>
+                              <span>{item.quantity}× {item.name}</span>
+                              <strong>{formatPrice(item.lineTotal)}</strong>
+                            </div>
+                          ))}
+                          {!o.items?.length && <span className="muted">No item details</span>}
+                        </div>
+                      </div>
+                    ))}
+                    {!orderList.length && <p className="muted">No purchases yet.</p>}
+                  </div>
+                </div>
               </div>
             </>
           )}
@@ -160,7 +166,7 @@ export default function Admin() {
       )}
 
       {tab === 'products' && (
-        <>
+        <div className="admin-products-layout">
           <section className="section" aria-labelledby="add-product-heading">
             <h2 id="add-product-heading">Add a product</h2>
             <form className="form-grid" onSubmit={save}>
@@ -177,7 +183,7 @@ export default function Admin() {
             <h2 id="product-list-heading">Catalog / Stock</h2>
             <ErrorAlert error={products.error} onRetry={products.reload} />
             {products.loading ? <ListSkeleton /> : (
-              <div className="stack">
+              <div className="stack admin-catalog-list">
                 {(products.data?.data || []).map((p) => {
                   const edit = stockEdits[p.id] || { delta: '', reason: '' };
                   return (
@@ -194,7 +200,7 @@ export default function Admin() {
               </div>
             )}
           </section>
-        </>
+        </div>
       )}
 
       {tab === 'orders' && (
@@ -217,7 +223,7 @@ export default function Admin() {
 
           <ErrorAlert error={orders.error} onRetry={orders.reload} />
           {orders.loading ? <ListSkeleton /> : (
-            <div className="stack">
+            <div className="stack admin-orders-list">
               {orderList.map((o) => (
                 <article className="admin-row column" key={o.id}>
                   <div className="order-card-top">

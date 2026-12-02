@@ -59,67 +59,73 @@ export default function Cart() {
 
       <ErrorAlert error={cartError} />
 
-      <div className="stack">
-        {items.map((item) => {
-          const image = item.image || item.imageUrl || '/icons/icon-192.png';
-          return (
-            <article className="cart-item" key={item.productId || item.id}>
-              <img src={image} alt={item.name} width="96" height="96" loading="lazy" />
-              <div className="cart-item-info">
-                <strong>{item.name}</strong>
-                <span className="muted">{formatPrice(item.price)} each</span>
-                <div className="cart-item-actions">
-                  <QuantityStepper
-                    value={item.quantity}
-                    onChange={(qty) => changeQuantity(item.productId || item.id, qty)}
-                    label={`Quantity for ${item.name}`}
-                  />
-                  <button className="icon-button tiny danger" onClick={() => removeItem(item.productId || item.id)} aria-label={`Remove ${item.name}`}>
-                    <Icon name="trash" size={17} />
-                  </button>
-                </div>
-              </div>
-              <strong className="line-total">{formatPrice((Number(item.price) || 0) * (Number(item.quantity) || 0))}</strong>
-            </article>
-          );
-        })}
-      </div>
+      <div className="cart-layout">
+        <div className="cart-main">
+          <div className="stack">
+            {items.map((item) => {
+              const image = item.image || item.imageUrl || '/icons/icon-192.png';
+              return (
+                <article className="cart-item" key={item.productId || item.id}>
+                  <img src={image} alt={item.name} width="96" height="96" loading="lazy" />
+                  <div className="cart-item-info">
+                    <strong>{item.name}</strong>
+                    <span className="muted">{formatPrice(item.price)} each</span>
+                    <div className="cart-item-actions">
+                      <QuantityStepper
+                        value={item.quantity}
+                        onChange={(qty) => changeQuantity(item.productId || item.id, qty)}
+                        label={`Quantity for ${item.name}`}
+                      />
+                      <button className="icon-button tiny danger" onClick={() => removeItem(item.productId || item.id)} aria-label={`Remove ${item.name}`}>
+                        <Icon name="trash" size={17} />
+                      </button>
+                    </div>
+                  </div>
+                  <strong className="line-total">{formatPrice((Number(item.price) || 0) * (Number(item.quantity) || 0))}</strong>
+                </article>
+              );
+            })}
+          </div>
 
-      <section className="section" aria-labelledby="coupon-heading">
-        <h2 id="coupon-heading">Have a coupon?</h2>
-        <form className="coupon-form" onSubmit={applyCoupon}>
-          <label className="sr-only" htmlFor="coupon-code">Coupon code</label>
-          <input id="coupon-code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="e.g. WELCOME10" maxLength={24} disabled={!online} />
-          <button className="button ghost" disabled={!online || checking}>{checking ? 'Checking…' : 'Apply'}</button>
-        </form>
-        {couponError && <p className="field-error">{couponError}</p>}
-        {coupon && <p className="success-text"><Icon name="check" size={14} /> {coupon.code} applied — {coupon.label || 'discount added at checkout'}</p>}
-      </section>
-
-      <section className="summary-card" aria-label="Order summary">
-        <h2>Order summary</h2>
-        <div className="summary-row"><span>Subtotal (local estimate)</span><strong>{formatPrice(localSubtotal)}</strong></div>
-        {summary && (
-          <>
-            <div className="summary-row"><span>Discount</span><strong>−{formatPrice(summary.discount || 0)}</strong></div>
-            <div className="summary-row"><span>Delivery</span><strong>{formatPrice(summary.shippingFee || 0)}</strong></div>
-            <div className="summary-row total"><span>Server total</span><strong>{formatPrice(summary.total || summary.grandTotal || 0)}</strong></div>
-            <p className="muted tiny">Final total is confirmed by the server at checkout.</p>
-          </>
-        )}
-        {!summary && <p className="muted tiny">Connect to the internet to see your authoritative total, taxes and delivery fee.</p>}
-        <div className="sticky-action inline">
-          <Link
-            to={canCheckout ? '/checkout' : '#'}
-            className={`button block${!canCheckout ? ' disabled' : ''}`}
-            aria-disabled={!canCheckout}
-            title={!online ? 'Checkout needs an internet connection' : !online ? '' : 'Sign in to check out'}
-            onClick={(e) => { if (!canCheckout) e.preventDefault(); }}
-          >
-            <Icon name="lock" size={17} /> {!online ? 'Unavailable offline' : 'Proceed to checkout'}
-          </Link>
+          <section className="section" aria-labelledby="coupon-heading">
+            <h2 id="coupon-heading">Have a coupon?</h2>
+            <form className="coupon-form" onSubmit={applyCoupon}>
+              <label className="sr-only" htmlFor="coupon-code">Coupon code</label>
+              <input id="coupon-code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="e.g. WELCOME10" maxLength={24} disabled={!online} />
+              <button className="button ghost" disabled={!online || checking}>{checking ? 'Checking…' : 'Apply'}</button>
+            </form>
+            {couponError && <p className="field-error">{couponError}</p>}
+            {coupon && <p className="success-text"><Icon name="check" size={14} /> {coupon.code} applied — {coupon.label || 'discount added at checkout'}</p>}
+          </section>
         </div>
-      </section>
+
+        <aside className="cart-aside">
+          <section className="summary-card" aria-label="Order summary">
+            <h2>Order summary</h2>
+            <div className="summary-row"><span>Subtotal (local estimate)</span><strong>{formatPrice(localSubtotal)}</strong></div>
+            {summary && (
+              <>
+                <div className="summary-row"><span>Discount</span><strong>−{formatPrice(summary.discount || 0)}</strong></div>
+                <div className="summary-row"><span>Delivery</span><strong>{formatPrice(summary.shippingFee || 0)}</strong></div>
+                <div className="summary-row total"><span>Server total</span><strong>{formatPrice(summary.total || summary.grandTotal || 0)}</strong></div>
+                <p className="muted tiny">Final total is confirmed by the server at checkout.</p>
+              </>
+            )}
+            {!summary && <p className="muted tiny">Connect to the internet to see your authoritative total, taxes and delivery fee.</p>}
+            <div className="sticky-action inline">
+              <Link
+                to={canCheckout ? '/checkout' : '#'}
+                className={`button block${!canCheckout ? ' disabled' : ''}`}
+                aria-disabled={!canCheckout}
+                title={!online ? 'Checkout needs an internet connection' : !online ? '' : 'Sign in to check out'}
+                onClick={(e) => { if (!canCheckout) e.preventDefault(); }}
+              >
+                <Icon name="lock" size={17} /> {!online ? 'Unavailable offline' : 'Proceed to checkout'}
+              </Link>
+            </div>
+          </section>
+        </aside>
+      </div>
     </div>
   );
 }

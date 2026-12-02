@@ -48,29 +48,46 @@ export default function ProductDetail() {
 
   return (
     <div className="page product-detail">
-      <div className="detail-media">
-        <img src={image} alt={item.name} width="600" height="600" />
-        {item.compareAtPrice && <span className="sale-tag">SALE</span>}
-      </div>
-
-      <div className="detail-heading">
-        <span className="eyebrow">{item.category?.name || item.category || 'Fresh pick'}</span>
-        <h1>{item.name}</h1>
-        {item.rating && <span className="rating"><Icon name="star" size={14} filled /> {item.rating} ({reviews.data?.data?.length || 0} reviews)</span>}
-      </div>
-
-      <div className="detail-price-row">
-        <strong>{formatPrice(item.price)}</strong>
-        {item.unit && <span className="muted">per {item.unit}</span>}
-      </div>
-
-      <p className="detail-description">{item.description || 'Hand-picked for freshness and delivered straight to your door.'}</p>
-
-      {item.tags?.length > 0 && (
-        <div className="chip-row">
-          {item.tags.map((tag) => <span className="chip static" key={tag}>{tag}</span>)}
+      <div className="detail-layout">
+        <div className="detail-media">
+          <img src={image} alt={item.name} width="600" height="600" />
+          {item.compareAtPrice && <span className="sale-tag">SALE</span>}
         </div>
-      )}
+
+        <div className="detail-info">
+          <div className="detail-heading">
+            <span className="eyebrow">{item.category?.name || item.category || 'Fresh pick'}</span>
+            <h1>{item.name}</h1>
+            {item.rating && <span className="rating"><Icon name="star" size={14} filled /> {item.rating} ({reviews.data?.data?.length || 0} reviews)</span>}
+          </div>
+
+          <div className="detail-price-row">
+            <strong>{formatPrice(item.price)}</strong>
+            {item.unit && <span className="muted">per {item.unit}</span>}
+          </div>
+
+          <p className="detail-description">{item.description || 'Hand-picked for freshness and delivered straight to your door.'}</p>
+
+          {item.tags?.length > 0 && (
+            <div className="chip-row">
+              {item.tags.map((tag) => <span className="chip static" key={tag}>{tag}</span>)}
+            </div>
+          )}
+
+          <ErrorAlert error={cartError} />
+
+          <div className="sticky-action">
+            <div>
+              <span className="muted">Total</span>
+              <strong>{formatPrice((Number(item.price) || 0) * quantity)}</strong>
+            </div>
+            <QuantityStepper value={quantity} onChange={setQuantity} />
+            <button className="button" onClick={handleAdd}>
+              <Icon name={added ? 'check' : 'cart'} size={18} /> {added ? 'Added!' : 'Add to cart'}
+            </button>
+          </div>
+        </div>
+      </div>
 
       <section className="section" aria-labelledby="reviews-heading">
         <h2 id="reviews-heading">Product reviews</h2>
@@ -96,19 +113,6 @@ export default function ProductDetail() {
           </div>
         )}
       </section>
-
-      <ErrorAlert error={cartError} />
-
-      <div className="sticky-action">
-        <div>
-          <span className="muted">Total</span>
-          <strong>{formatPrice((Number(item.price) || 0) * quantity)}</strong>
-        </div>
-        <QuantityStepper value={quantity} onChange={setQuantity} />
-        <button className="button" onClick={handleAdd}>
-          <Icon name={added ? 'check' : 'cart'} size={18} /> {added ? 'Added!' : 'Add to cart'}
-        </button>
-      </div>
     </div>
   );
 }
