@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Icon from '../components/Icon';
 import StatusBadge from '../components/StatusBadge';
 import ErrorAlert from '../components/ErrorAlert';
@@ -14,7 +15,10 @@ const AUTO_REFRESH_MS = 10000;
 
 export default function Admin() {
   const { online } = useNetworkStatus();
-  const [tab, setTab] = useState('dashboard');
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const tab = pathname === '/admin/orders' ? 'orders' : pathname === '/admin/products' ? 'products' : 'dashboard';
+  const setTab = (next) => navigate(next === 'dashboard' ? '/admin' : `/admin/${next}`);
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState(null);
@@ -125,6 +129,31 @@ export default function Admin() {
                 ))}
                 {!(dashboard.data?.data?.lowStock || []).length && <p className="muted">No low-stock items.</p>}
               </div>
+
+              <h3>Recent purchases</h3>
+              <div className="stack">
+                {orderList.slice(0, 5).map((o) => (
+                  <div className="admin-row column" key={`recent-${o.id}`}>
+                    <div className="order-card-top">
+                      <div>
+                        <strong>{o.shipping?.fullName || 'Customer'}</strong>
+                        <span className="muted">{o.shipping?.email || 'No email'} · {formatDate(o.createdAt)}</span>
+                      </div>
+                      <strong>{formatPrice(o.total || 0)}</strong>
+                    </div>
+                    <div className="order-items">
+                      {(o.items || []).map((item) => (
+                        <div className="order-item" key={`recent-${o.id}-${item.id || item.productId}`}>
+                          <span>{item.quantity}× {item.name}</span>
+                          <strong>{formatPrice(item.lineTotal)}</strong>
+                        </div>
+                      ))}
+                      {!o.items?.length && <span className="muted">No item details</span>}
+                    </div>
+                  </div>
+                ))}
+                {!orderList.length && <p className="muted">No purchases yet.</p>}
+              </div>
             </>
           )}
         </section>
@@ -202,11 +231,21 @@ export default function Admin() {
                     </div>
                   </div>
 
-                  <div className="customer-line">
-                    <Icon name="user" size={14} />
-                    <span>{o.shipping?.fullName || 'Customer'} · {o.shipping?.email || '—'} · {o.shipping?.phone || '—'}</span>
+                  <div className="buyer-card">
+                    <div className="buyer-card-head"><Icon name="user" size={15} /><strong>Buyer</strong></div>
+                    <p className="buyer-name">{o.shipping?.fullName || 'Customer'}</p>
+                    <p className="buyer-contact">
+                      {o.shipping?.email ? <a href={`mailto:${o.shipping.email}`}>{o.shipping.email}</a> : 'No email'}
+                      {o.shipping?.phone ? <> · <a href={`tel:${o.shipping.phone}`}>{o.shipping.phone}</a></> : null}
+                    </p>
+                    {o.shipping?.addressLine1 && (
+                      <p className="muted">
+                        Deliver to: {[o.shipping.addressLine1, o.shipping.city, o.shipping.postalCode].filter(Boolean).join(', ')}
+                      </p>
+                    )}
                   </div>
 
+                  <div className="admin-label">Products bought</div>
                   <div className="order-items">
                     {(o.items || []).map((item) => (
                       <div className="order-item" key={item.id || `${o.id}-${item.productId}`}>

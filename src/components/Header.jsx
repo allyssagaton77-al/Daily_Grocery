@@ -6,7 +6,12 @@ import { useAuth } from '../context/AuthContext';
 export default function Header({ title = 'Daily Grocery', subtitle, showBack = false }) {
   const navigate = useNavigate();
   const { count } = useCart();
-  const { isAuthenticated, isAdmin } = useAuth();
+  const { isAuthenticated, isAdmin, logout } = useAuth();
+
+  const signOut = () => {
+    logout();
+    navigate('/login', { replace: true });
+  };
 
   return (
     <header className="app-header">
@@ -16,27 +21,40 @@ export default function Header({ title = 'Daily Grocery', subtitle, showBack = f
             <Icon name="back" />
           </button>
         ) : (
-          <Link to="/" className="brand" aria-label="Daily Grocery home">
-            <span className="brand-mark"><Icon name="leaf" size={20} /></span>
+          <Link
+            to={isAdmin ? '/admin' : '/'}
+            className="brand"
+            aria-label={isAdmin ? 'Admin dashboard' : 'Daily Grocery home'}
+          >
+            <span className="brand-mark"><Icon name={isAdmin ? 'edit' : 'leaf'} size={20} /></span>
             <span>
-              <strong>Daily Grocery</strong>
-              <small>fresh at your door</small>
+              <strong>{isAdmin ? 'Daily Grocery Admin' : 'Daily Grocery'}</strong>
+              <small>{isAdmin ? 'store manager' : 'fresh at your door'}</small>
             </span>
           </Link>
         )}
         <div className="header-actions">
-          {isAdmin && (
-            <Link to="/admin" className="icon-button" aria-label="Admin panel">
-              <Icon name="edit" />
-            </Link>
+          {isAdmin ? (
+            <button type="button" className="icon-button" onClick={signOut} aria-label="Sign out of admin" title="Sign out">
+              <Icon name="logout" />
+            </button>
+          ) : (
+            <>
+              <Link to="/cart" className="icon-button cart-button" aria-label={`Cart, ${count} items`}>
+                <Icon name="cart" />
+                {count > 0 && <span className="badge">{count > 99 ? '99+' : count}</span>}
+              </Link>
+              {isAuthenticated ? (
+                <button type="button" className="text-button header-signout" onClick={signOut} aria-label="Sign out" title="Sign out">
+                  <Icon name="logout" size={17} /> Sign out
+                </button>
+              ) : (
+                <Link to="/login" className="icon-button" aria-label="Sign in">
+                  <Icon name="user" />
+                </Link>
+              )}
+            </>
           )}
-          <Link to="/cart" className="icon-button cart-button" aria-label={`Cart, ${count} items`}>
-            <Icon name="cart" />
-            {count > 0 && <span className="badge">{count > 99 ? '99+' : count}</span>}
-          </Link>
-          <Link to={isAuthenticated ? '/orders' : '/login'} className="icon-button" aria-label="Account">
-            <Icon name="user" />
-          </Link>
         </div>
       </div>
       {(title || subtitle) && showBack && (
